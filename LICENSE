@@ -1,0 +1,26 @@
+AgenticBuddy Open Source License
+
+This project is licensed under an Apache 2.0-based license
+with additional conditions.
+
+For the full Apache License 2.0 text, see:
+http://www.apache.org/licenses/LICENSE-2.0
+
+Additional Conditions
+
+1) Mandatory UI Attribution
+Any derivative work or redistribution that includes a user interface
+must visibly display:
+"Based on AgenticBuddy"
+
+2) License Retention
+LICENSE file must be retained in source and binary distributions.
+If a NOTICE file is provided in future versions, it must also be retained.
+
+3) Violation
+Removing, hiding, or bypassing required attribution or license notices
+constitutes a license violation.
+
+4) Priority
+If any term in Apache License 2.0 conflicts with these additional
+conditions, these additional conditions apply to the extent of conflict.
