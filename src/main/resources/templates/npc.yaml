@@ -1,0 +1,6 @@
+name: "{{name}}"
+uuid: "{{uuid}}"
+owner_uuid: "{{owner_uuid}}"
+provider: "{{provider}}"
+activity: "{{activity}}"
+created_at: "{{created_at}}"

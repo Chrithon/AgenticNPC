@@ -1,0 +1,68 @@
+llm:
+  default_provider: moonshot
+  providers:
+    anthropic:
+      name: "Anthropic"
+      base_url: "https://api.anthropic.com/v1"
+      api_key: "${ANTHROPIC_API_KEY}"
+      model: ["claude-3-5-sonnet-20241022"]
+      temperature: 1
+      tool_choice: "auto"
+    openai:
+      name: "OpenAI"
+      base_url: "https://api.openai.com/v1"
+      api_key: "${OPENAI_API_KEY}"
+      model: ["gpt-4o"]
+      temperature: 1
+      tool_choice: "auto"
+    gemini:
+      name: "Google Gemini"
+      base_url: "https://generativelanguage.googleapis.com/v1beta/openai"
+      api_key: "${GEMINI_API_KEY}"
+      model: ["gemini-2.0-flash-exp"]
+      temperature: 1
+      tool_choice: "auto"
+    moonshot:
+      name: "Moonshot AI"
+      base_url: "https://api.moonshot.cn/v1"
+      api_key: "${MOONSHOT_API_KEY}"
+      model: ["kimi-k2.5"]
+      temperature: 1
+      tool_choice: "auto"
+    minimax:
+      name: "MiniMax"
+      base_url: "https://api.minimax.chat/v1"
+      api_key: "${MINIMAX_API_KEY}"
+      model: ["abab6.5-chat"]
+      temperature: 1
+      tool_choice: "auto"
+    dashscope:
+      name: "Alibaba Cloud"
+      base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      api_key: "${DASHSCOPE_API_KEY}"
+      model: ["qwen-max"]
+      temperature: 1
+      tool_choice: "auto"
+    stepfun:
+      name: "StepFun"
+      base_url: "https://api.stepfun.com/v1"
+      api_key: "${STEPFUN_API_KEY}"
+      model: ["step-1-8k"]
+      temperature: 1
+      tool_choice: "auto"
+    xiaomi_mimo:
+      name: "Xiaomi MiMo"
+      base_url: "https://api.xiaomimimo.com/v1"
+      api_key: "${XIAOMI_MIMO_API_KEY}"
+      model: ["mimo-v2-flash"]
+      temperature: 1
+      tool_choice: "auto"
+    custom:
+      name: "Custom Provider"
+      base_url: "https://your-api.com/v1"
+      api_key: "${CUSTOM_API_KEY}"
+      model: ["your-model"]
+      temperature: 1
+      tool_choice: "auto"
+system:
+  max_agents_per_player: 5

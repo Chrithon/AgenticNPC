@@ -1,0 +1,9 @@
+enabled:
+  - followOwner
+  - disableFollow
+  - stayIdle
+  - defendOwner
+  - preferMelee
+  - preferRanged
+  - enableShield
+  - disableShield
