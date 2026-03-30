@@ -43,6 +43,14 @@ public class BasicSkills {
         buddy.setDefendUseShield(false);
     }
 
+    public void enableSneak() {
+        buddy.setSneakEnabled(true);
+    }
+
+    public void disableSneak() {
+        buddy.setSneakEnabled(false);
+    }
+
     public boolean equipSword() {
         return buddy.switchMainHandToSword();
     }
@@ -63,6 +71,8 @@ public class BasicSkills {
         JsonArray tools = new JsonArray();
         tools.add(buildTool("follow_owner", "让智能体跟随主人"));
         tools.add(buildTool("disable_follow", "关闭跟随主人"));
+        tools.add(buildTool("enable_sneak", "让智能体进入潜行状态"));
+        tools.add(buildTool("disable_sneak", "让智能体退出潜行状态"));
         tools.add(buildTool("stay_idle", "让智能体原地待命"));
         tools.add(buildTool("defend_owner", "让智能体进入战斗模式，保护主人"));
         tools.add(buildTool("prefer_melee", "切换为近战偏好，只使用近战武器"));
@@ -85,6 +95,14 @@ public class BasicSkills {
             case "disable_follow" -> {
                 disableFollow();
                 yield "已关闭跟随";
+            }
+            case "enable_sneak" -> {
+                enableSneak();
+                yield "已进入潜行状态";
+            }
+            case "disable_sneak" -> {
+                disableSneak();
+                yield "已退出潜行状态";
             }
             case "stay_idle" -> {
                 stayIdle();

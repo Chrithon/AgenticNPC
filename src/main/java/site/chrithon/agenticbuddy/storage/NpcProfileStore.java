@@ -32,6 +32,8 @@ public class NpcProfileStore {
                     enabled:
                       - followOwner
                       - disableFollow
+                      - enableSneak
+                      - disableSneak
                       - stayIdle
                       - defendOwner
                       - preferMelee
@@ -112,6 +114,7 @@ public class NpcProfileStore {
         StringBuilder builder = new StringBuilder();
         builder.append("mode: \"").append(buddy.getActivity()).append("\"\n");
         builder.append("follow_enabled: ").append(buddy.isFollowEnabled()).append("\n");
+        builder.append("sneak_enabled: ").append(buddy.isSneakEnabled()).append("\n");
         builder.append("fight_prefer: \"").append(buddy.getFightPrefer()).append("\"\n");
         builder.append("defend_use_shield: ").append(buddy.isDefendUseShield()).append("\n");
         builder.append("main_hand: \"").append(mainHand).append("\"\n");

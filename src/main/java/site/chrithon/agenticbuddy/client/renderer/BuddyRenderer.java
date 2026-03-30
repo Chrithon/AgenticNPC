@@ -18,6 +18,12 @@ public class BuddyRenderer extends MobRenderer<BuddyEntity, PlayerModel<BuddyEnt
     }
 
     @Override
+    public void render(BuddyEntity entity, float entityYaw, float partialTicks, com.mojang.blaze3d.vertex.PoseStack matrixStack, net.minecraft.client.renderer.MultiBufferSource buffer, int packedLight) {
+        this.getModel().crouching = entity.isSneakEnabled();
+        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+    }
+
+    @Override
     public ResourceLocation getTextureLocation(BuddyEntity entity) {
         return TEXTURE;
     }

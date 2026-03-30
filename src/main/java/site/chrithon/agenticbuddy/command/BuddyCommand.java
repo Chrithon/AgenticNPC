@@ -88,6 +88,15 @@ public class BuddyCommand {
                         ))
                     )
                 )
+                .then(Commands.literal("sneak")
+                    .then(Commands.argument("state", StringArgumentType.string())
+                        .executes(context -> setSneak(
+                            context.getSource(),
+                            StringArgumentType.getString(context, "name"),
+                            StringArgumentType.getString(context, "state")
+                        ))
+                    )
+                )
                 .then(Commands.literal("unequip")
                     .then(Commands.argument("slot", StringArgumentType.string())
                         .executes(context -> setUnequip(
@@ -224,6 +233,29 @@ public class BuddyCommand {
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.literal("设置 follow 失败: " + e.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int setSneak(CommandSourceStack source, String name, String state) {
+        try {
+            ServerPlayer player = source.getPlayerOrException();
+            BuddyEntity buddy = findBuddy(player, name);
+            if (buddy == null) {
+                source.sendFailure(Component.literal("找不到名为 " + name + " 的 Buddy。"));
+                return 0;
+            }
+            String value = state == null ? "" : state.trim().toLowerCase();
+            if (!List.of("on", "off", "true", "false").contains(value)) {
+                source.sendFailure(Component.literal("sneak 仅支持 on/off。"));
+                return 0;
+            }
+            boolean enabled = "on".equals(value) || "true".equals(value);
+            buddy.setSneakEnabled(enabled);
+            source.sendSuccess(() -> Component.literal(name + " 潜行已" + (enabled ? "开启" : "关闭")), false);
+            return 1;
+        } catch (Exception e) {
+            source.sendFailure(Component.literal("设置 sneak 失败: " + e.getMessage()));
             return 0;
         }
     }
