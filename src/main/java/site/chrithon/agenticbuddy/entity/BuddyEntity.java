@@ -66,7 +66,6 @@ public class BuddyEntity extends TamableAnimal {
     private String fightPrefer = "melee";
     private boolean defendUseShield = true;
     private boolean followEnabled = true;
-    private boolean sneakEnabled = false;
     private final List<String> toolBackpack = new ArrayList<>();
     private final SimpleContainer backpack = new SimpleContainer(27);
     private final EnumSet<EquipmentSlot> manualUnequippedSlots = EnumSet.noneOf(EquipmentSlot.class);
@@ -216,7 +215,6 @@ public class BuddyEntity extends TamableAnimal {
     }
 
     public void setSneakEnabled(boolean enabled) {
-        this.sneakEnabled = enabled;
         this.entityData.set(DATA_SNEAKING, enabled);
         this.setShiftKeyDown(enabled);
         refreshMovementSpeed();
@@ -407,7 +405,7 @@ public class BuddyEntity extends TamableAnimal {
         tag.putString("BuddyFightPrefer", this.fightPrefer == null ? "melee" : this.fightPrefer);
         tag.putBoolean("BuddyDefendUseShield", this.defendUseShield);
         tag.putBoolean("BuddyFollowEnabled", this.followEnabled);
-        tag.putBoolean("BuddySneakEnabled", this.sneakEnabled);
+        tag.putBoolean("BuddySneakEnabled", this.isSneakEnabled());
         if (!this.toolBackpack.isEmpty()) {
             tag.putString("BuddyToolBackpack", String.join(",", this.toolBackpack));
         }
@@ -553,7 +551,7 @@ public class BuddyEntity extends TamableAnimal {
                 + " 腿:" + slotName(EquipmentSlot.LEGS) + " 脚:" + slotName(EquipmentSlot.FEET);
             String backpackInfo = getBackpackContents().isEmpty() ? "空" : String.join(", ", getBackpackContents());
             player.sendSystemMessage(Component.literal("§7[" + this.buddyName + "] 状态: " + this.currentActivity
-                + "，跟随: " + (this.followEnabled ? "开启" : "关闭") + "，潜行: " + (this.sneakEnabled ? "开启" : "关闭") + "，战斗偏好: " + this.fightPrefer + "，护盾: " + (this.defendUseShield ? "开启" : "关闭")
+                + "，跟随: " + (this.followEnabled ? "开启" : "关闭") + "，潜行: " + (this.isSneakEnabled() ? "开启" : "关闭") + "，战斗偏好: " + this.fightPrefer + "，护盾: " + (this.defendUseShield ? "开启" : "关闭")
                 + "，主手: " + toolName + "，副手: " + offhandName + "，护具: " + armorInfo + "，背包: " + backpackInfo + "（Shift+右键可打开）"));
             return InteractionResult.SUCCESS;
         }
@@ -637,19 +635,11 @@ public class BuddyEntity extends TamableAnimal {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
-            boolean sneaking = this.entityData.get(DATA_SNEAKING);
-            if (sneaking && this.getPose() != net.minecraft.world.entity.Pose.CROUCHING) {
-                this.setPose(net.minecraft.world.entity.Pose.CROUCHING);
-            } else if (!sneaking && this.getPose() == net.minecraft.world.entity.Pose.CROUCHING) {
-                this.setPose(net.minecraft.world.entity.Pose.STANDING);
-            }
-        } else {
-            if (this.sneakEnabled && this.getPose() != net.minecraft.world.entity.Pose.CROUCHING) {
-                this.setPose(net.minecraft.world.entity.Pose.CROUCHING);
-            } else if (!this.sneakEnabled && this.getPose() == net.minecraft.world.entity.Pose.CROUCHING) {
-                this.setPose(net.minecraft.world.entity.Pose.STANDING);
-            }
+        boolean sneaking = this.isSneakEnabled();
+        if (sneaking && this.getPose() != net.minecraft.world.entity.Pose.CROUCHING) {
+            this.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+        } else if (!sneaking && this.getPose() == net.minecraft.world.entity.Pose.CROUCHING) {
+            this.setPose(net.minecraft.world.entity.Pose.STANDING);
         }
     }
 
@@ -658,7 +648,7 @@ public class BuddyEntity extends TamableAnimal {
         if (movementSpeed == null) {
             return;
         }
-        movementSpeed.setBaseValue(this.sneakEnabled ? BASE_MOVEMENT_SPEED * SNEAK_MOVEMENT_RATIO : BASE_MOVEMENT_SPEED);
+        movementSpeed.setBaseValue(this.isSneakEnabled() ? BASE_MOVEMENT_SPEED * SNEAK_MOVEMENT_RATIO : BASE_MOVEMENT_SPEED);
     }
 
     @Override
