@@ -1,0 +1,1 @@
+site.chrithon.agenticbuddy.kubejs.AgenticBuddyKubeJsPlugin agenticbuddy

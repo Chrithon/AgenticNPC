@@ -4,6 +4,7 @@ import site.chrithon.agenticbuddy.entity.ai.FollowOwnerNoTeleportGoal;
 import site.chrithon.agenticbuddy.entity.ai.PickupWeaponGoal;
 import site.chrithon.agenticbuddy.entity.ai.RangedDefendGoal;
 import site.chrithon.agenticbuddy.config.GlobalConfig;
+import site.chrithon.agenticbuddy.config.LlmSelector;
 import site.chrithon.agenticbuddy.llm.LLMService;
 import site.chrithon.agenticbuddy.skill.BasicSkills;
 import site.chrithon.agenticbuddy.storage.NpcProfileStore;
@@ -36,7 +37,10 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.SwordItem;
@@ -283,6 +287,27 @@ public class BuddyEntity extends TamableAnimal {
         return switched;
     }
 
+    public boolean switchMainHandToPickaxe() {
+        return switchMainHandToType(
+            stack -> stack.getItem() instanceof PickaxeItem,
+            this::toolScore
+        );
+    }
+
+    public boolean switchMainHandToHoe() {
+        return switchMainHandToType(
+            stack -> stack.getItem() instanceof HoeItem,
+            this::toolScore
+        );
+    }
+
+    public boolean switchMainHandToShovel() {
+        return switchMainHandToType(
+            stack -> stack.getItem() instanceof ShovelItem,
+            this::toolScore
+        );
+    }
+
     private boolean switchMainHandToType(java.util.function.Predicate<ItemStack> filter, java.util.function.ToDoubleFunction<ItemStack> scorer) {
         ItemStack current = this.getMainHandItem();
         if (!current.isEmpty() && filter.test(current)) {
@@ -487,22 +512,17 @@ public class BuddyEntity extends TamableAnimal {
         }
         String selector = this.llmSelector;
         if (selector == null || selector.isBlank()) {
-            String provider = GlobalConfig.getDefaultProvider();
-            java.util.List<String> models = GlobalConfig.getToolUseModels(provider);
-            String model = models.isEmpty() ? "" : models.get(0);
-            if (!provider.isBlank() && !model.isBlank()) {
-                selector = provider + "/" + model;
-                this.llmSelector = selector;
-            }
+            selector = GlobalConfig.getDefaultSelector();
+            this.llmSelector = selector;
         }
         if (selector == null || selector.isBlank()) {
             return;
         }
-        String[] parts = selector.split("/", 2);
-        if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
+        LlmSelector parsed = LlmSelector.parse(selector);
+        if (parsed == null) {
             return;
         }
-        java.util.Map<String, Object> llmConfig = GlobalConfig.getLlmConfig(parts[0].trim(), parts[1].trim());
+        java.util.Map<String, Object> llmConfig = GlobalConfig.getLlmConfig(parsed.provider(), parsed.model());
         if (llmConfig == null) {
             return;
         }

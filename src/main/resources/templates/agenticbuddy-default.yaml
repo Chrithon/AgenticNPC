@@ -15,6 +15,13 @@ llm:
       model: ["gpt-4o"]
       temperature: 1
       tool_choice: "auto"
+    openrouter:
+      name: "OpenRouter"
+      base_url: "https://openrouter.ai/api/v1"
+      api_key: "${OPENROUTER_API_KEY}"
+      model: ["openai/gpt-4o-mini"]
+      temperature: 1
+      tool_choice: "auto"
     gemini:
       name: "Google Gemini"
       base_url: "https://generativelanguage.googleapis.com/v1beta/openai"

@@ -25,6 +25,8 @@ public class LLMService {
     private static final Logger LOGGER = LoggerFactory.getLogger(LLMService.class);
     private static final String FALLBACK_REPLY = "抱歉，我暂时无法思考（网络异常或模型错误）。";
     private static final String SYSTEM_PROMPT = "你是一个Minecraft里的AI同伴。如果工具可用，你会根据主人的意图调用工具执行动作（如砍树、跟随等）。如果主人一句话包含多个目标，你需要连续调用多个工具直到目标都完成，再回复结果。如果主人只是和你聊天，请用简短的中文回复，表现得像一个真实的助手。在回答时，不要暴露内部推理。";
+    private static final int MAX_TOOL_ARGUMENT_CHARS = 16_384;
+    private static final int MAX_TOOL_ARGUMENT_DEPTH = 16;
 
     private final Gson gson = new Gson();
     private final HttpClient httpClient;
@@ -260,12 +262,57 @@ public class LLMService {
             String callId = call.has("id") ? call.get("id").getAsString() : "";
             JsonObject function = call.getAsJsonObject("function");
             String name = function.has("name") ? function.get("name").getAsString() : "";
-            String toolResult = skills.invoke(name);
+            JsonObject arguments = parseToolArguments(function);
+            String toolResult = skills.invoke(name, arguments);
             if (usedTools != null && !name.isBlank()) {
                 usedTools.add(name);
             }
             appendMemory(toolMessage(callId, toolResult));
         }
+    }
+
+    private JsonObject parseToolArguments(JsonObject function) {
+        if (!function.has("arguments") || function.get("arguments").isJsonNull()) {
+            return new JsonObject();
+        }
+        try {
+            String argumentsText = function.get("arguments").getAsString();
+            if (argumentsText == null || argumentsText.length() > MAX_TOOL_ARGUMENT_CHARS) {
+                return new JsonObject();
+            }
+            JsonElement parsed = JsonParser.parseString(argumentsText);
+            if (parsed != null && parsed.isJsonObject() && isWithinDepth(parsed, 0)) {
+                return parsed.getAsJsonObject();
+            }
+        } catch (Exception ignored) {
+        }
+        return new JsonObject();
+    }
+
+    private boolean isWithinDepth(JsonElement element, int depth) {
+        if (element == null || element.isJsonNull()) {
+            return true;
+        }
+        if (depth > MAX_TOOL_ARGUMENT_DEPTH) {
+            return false;
+        }
+        if (element.isJsonObject()) {
+            for (var entry : element.getAsJsonObject().entrySet()) {
+                if (!isWithinDepth(entry.getValue(), depth + 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (element.isJsonArray()) {
+            for (JsonElement child : element.getAsJsonArray()) {
+                if (!isWithinDepth(child, depth + 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return true;
     }
 
     private JsonArray buildRequestMessages() {
